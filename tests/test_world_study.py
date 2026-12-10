@@ -92,8 +92,11 @@ def test_reproduction_tolerates_rounding_but_not_flipped_claims():
     assert not check(committed, flipped, claims, tol)["ok"]
     loose = cli.load("platform")["reproduction"]["retrained"]
     moved = copy.deepcopy(committed)
-    moved["designs"]["full"]["false_per_min"] += 0.05  # a few events moved: fine after retraining, if no verdict flips
-    assert check(committed, moved, claims, loose)["ok"] and not check(committed, moved, claims, tol)["ok"]
+    moved["designs"]["full"]["macro_f1"] -= 0.02  # retraining moved a few events: fine if no verdict flips
+    assert check(committed, moved, claims, loose)["ok"]
+    far = copy.deepcopy(committed)
+    far["designs"]["full"]["macro_f1"] -= 0.05
+    assert not check(committed, far, claims, loose)["ok"]
     more = copy.deepcopy(committed)
     more["sessions"] += 1
     assert not check(committed, more, claims, tol)["ok"]

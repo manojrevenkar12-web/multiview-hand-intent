@@ -81,10 +81,10 @@ designs:
 lead: full
 
 reproduction:                     # rerunning the study on another machine (CI)
-  frozen:                         # the committed classifiers: only float rounding in the world and the features differs
+  frozen:                         # the committed classifiers: float rounding in the world moves a few borderline events
     exact: [users, sessions, frames, minutes, gestures, lighting, seed, split]
-    rel_tol: 0.03                 # every number within 3% ...
-    abs_tol: 0.02                 # ... or within 0.02
+    rel_tol: 0.05                 # every number within 5% ...
+    abs_tol: 0.07                 # ... or within 0.07 (two events in 30 minutes; one or two events for one person)
   retrained:                      # classifiers retrained there: training follows another rounding path, so a few
     exact: [users, sessions, frames, minutes, gestures, lighting, seed, split]   # events move; every claim verdict must not
     only: ["designs.*.macro_f1", "designs.*.mpjpe_mm", "designs.*.p95_mm", "designs.*.availability"]
