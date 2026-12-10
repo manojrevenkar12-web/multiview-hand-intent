@@ -1,0 +1,189 @@
+{
+ "claims": [
+  {
+   "checks": [
+    {
+     "lhs": 0.94,
+     "ok": true,
+     "op": ">=",
+     "path": "designs.full.macro_f1",
+     "rhs": 0.8693
+    },
+    {
+     "lhs": 0.5,
+     "ok": true,
+     "op": "<=",
+     "path": "designs.full.false_pinch_per_min",
+     "rhs": 1.1333
+    },
+    {
+     "lhs": 10.0,
+     "ok": true,
+     "op": ">=",
+     "path": "compare.full_vs_monocular.users_better",
+     "rhs": 8.0
+    }
+   ],
+   "holds": true,
+   "id": "three_dimensions_beat_one_camera",
+   "text": "The full tracker recognises gestures better than one camera's 2D keypoints with the same classifier: macro F1 at least 0.06 higher, at most half the false pinches, and better for at least 8 of 10 people."
+  },
+  {
+   "checks": [
+    {
+     "lhs": 0.1929,
+     "ok": true,
+     "op": ">=",
+     "path": "derived.macro_f1_gain_vs_rules",
+     "rhs": 0.1
+    },
+    {
+     "lhs": 10.0,
+     "ok": true,
+     "op": ">=",
+     "path": "compare.full_vs_full_rules.users_better",
+     "rhs": 8.0
+    }
+   ],
+   "holds": true,
+   "id": "learned_classifier_beats_rules",
+   "text": "On the same 3D hand, the learned temporal classifier beats hand-tuned thresholds by at least 0.10 macro F1, for at least 8 of 10 people."
+  },
+  {
+   "checks": [
+    {
+     "lhs": 0.1115,
+     "ok": true,
+     "op": ">=",
+     "path": "derived.availability_gain_skeleton",
+     "rhs": 0.1
+    }
+   ],
+   "holds": true,
+   "id": "skeleton_completes_the_hand",
+   "text": "The skeleton prior (learned bone lengths, one-camera completion on the ray, kinematic fill) raises the share of frames with a complete 21-joint hand by at least 10 points over robust triangulation alone."
+  },
+  {
+   "checks": [
+    {
+     "lhs": 0.7998,
+     "ok": true,
+     "op": ">=",
+     "path": "derived.jitter_reduction_filter",
+     "rhs": 0.5
+    },
+    {
+     "lhs": 7.9058,
+     "ok": true,
+     "op": "<",
+     "path": "designs.full.mpjpe_mm",
+     "rhs": 10.1321
+    },
+    {
+     "lhs": 50.0,
+     "ok": true,
+     "op": "<=",
+     "path": "designs.full.pinch_latency_ms",
+     "rhs": 67.0
+    }
+   ],
+   "holds": true,
+   "id": "filter_cuts_jitter_without_adding_lag",
+   "text": "The One-Euro filter cuts fingertip jitter by at least half and lowers the mean joint error, while pinch latency rises by no more than one frame (17 ms)."
+  },
+  {
+   "checks": [
+    {
+     "lhs": 27.6226,
+     "ok": true,
+     "op": "<=",
+     "path": "designs.robust.p95_mm",
+     "rhs": 30.245
+    }
+   ],
+   "holds": true,
+   "id": "robust_triangulation_trims_the_tail",
+   "text": "Robust triangulation (RANSAC over view pairs, refinement) lowers the 95th-percentile joint error by at least 5% against plain triangulation over every view."
+  },
+  {
+   "checks": [
+    {
+     "lhs": 0.0146,
+     "ok": true,
+     "op": "<",
+     "path": "derived.mpjpe_reduction_vs_naive",
+     "rhs": 0.05
+    }
+   ],
+   "holds": true,
+   "id": "limit_robust_alone_barely_moves_the_mean",
+   "text": "Stated limit: robust triangulation alone does not lower the mean joint error by 5% or more; the gains come from the skeleton and the filter."
+  },
+  {
+   "checks": [
+    {
+     "lhs": 7.9058,
+     "ok": true,
+     "op": "<",
+     "path": "designs.full.mpjpe_mm",
+     "rhs": 10.0
+    },
+    {
+     "lhs": 22.0003,
+     "ok": true,
+     "op": "<",
+     "path": "designs.full.p95_mm",
+     "rhs": 30.0
+    }
+   ],
+   "holds": true,
+   "id": "sub_centimetre_hand",
+   "text": "The full tracker's mean joint error is under 10 mm and its 95th percentile under 30 mm."
+  },
+  {
+   "checks": [
+    {
+     "lhs": 0.9348,
+     "ok": true,
+     "op": ">=",
+     "path": "designs.full.per_class.pinch.f1",
+     "rhs": 0.9
+    },
+    {
+     "lhs": 50.0,
+     "ok": true,
+     "op": "<=",
+     "path": "designs.full.pinch_latency_ms",
+     "rhs": 67.0
+    },
+    {
+     "lhs": 0.9667,
+     "ok": true,
+     "op": "<",
+     "path": "designs.full.false_per_min",
+     "rhs": 1.5
+    }
+   ],
+   "holds": true,
+   "id": "pinch_is_reliable_and_fast",
+   "text": "The full design detects pinches with F1 of at least 0.90, at a median of no more than 67 ms (four frames) after contact, with fewer than 1.5 false gestures of any kind a minute."
+  },
+  {
+   "checks": [
+    {
+     "lhs": 0.0494,
+     "ok": true,
+     "op": "<",
+     "path": "designs.full_rules.near_pinch_triggered",
+     "rhs": 0.1852
+    }
+   ],
+   "holds": true,
+   "id": "limit_rules_resist_near_pinches",
+   "text": "Stated limit: a hard gap threshold fires on fewer near-pinches (thumb stops 2-4 cm short) than the learned classifier does."
+  }
+ ],
+ "held": 9,
+ "split": "heldout",
+ "total": 9
+}

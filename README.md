@@ -4,7 +4,7 @@
 every camera into a 3D hand, and a learned temporal classifier that turns the 3D hand into pinch, tap, grab and
 swipe.** On a headset the hands are the mouse: a missed pinch is a click that did not happen, and a false one is a
 click nobody asked for. This repository is the tracker, the classifier and the evidence of what each stage is worth,
-measured on 10 dev people the system never trained on.
+measured on 10 held-out people the system never trained on.
 
 ![F1](docs/charts/f1.svg)
 
@@ -39,35 +39,35 @@ The tracker runs in **132 µs per frame** for four cameras and 21 joints on one 
 Classifiers are trained on 12 different people. Every design meets the same people, sessions, lighting,
 occlusions and detector mistakes (keyed randomness, [src/mhi/lib/keyed.py](src/mhi/lib/keyed.py)).
 
-### Results (dev: 10 people, 30 sessions, 30 minutes, 312 gestures)
+### Results (held-out: 10 people, 30 sessions, 30 minutes, 351 gestures)
 
-Gestures: 61 grab, 126 pinch, 63 swipe, 62 tap. Sessions by lighting: 5 backlit, 11 dim, 14 good. Seed 23.
+Gestures: 65 grab, 132 pinch, 88 swipe, 66 tap. Sessions by lighting: 4 backlit, 9 dim, 17 good. Seed 47.
 
 | Design | Macro F1 | Pinch F1 | False gestures / min | False pinches / min | Near-pinches that fired | Pinch latency (ms) | Joint error (mm) | p95 (mm) | Complete hand | Tip jitter (mm) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| One camera, 2D | 0.804 | 0.77 | 3.10 | 1.67 | 33% | 67 | – | – | – | – |
-| All cameras, plain triangulation | 0.372 | 0.84 | 0.93 | 0.73 | 28% | 83 | 11.5 | 33.3 | 84.0% | 121.9 |
-| Robust triangulation | 0.383 | 0.84 | 0.73 | 0.53 | 21% | 83 | 11.6 | 30.0 | 81.7% | 186.6 |
-| Robust + skeleton, no filter | 0.894 | 0.87 | 1.63 | 1.13 | 39% | 50 | 10.9 | 35.9 | 96.6% | 35.4 |
-| **Full tracker + learned classifier** | 0.919 | 0.94 | 0.93 | 0.47 | 18% | 50 | 8.4 | 24.5 | 97.0% | 9.0 |
-| Full tracker + hand-tuned rules | 0.720 | 0.91 | 6.77 | 0.67 | 3% | 83 | 8.4 | 24.5 | 97.0% | 9.0 |
+| One camera, 2D | 0.809 | 0.77 | 3.13 | 2.27 | 38% | 50 | – | – | – | – |
+| All cameras, plain triangulation | 0.414 | 0.84 | 0.77 | 0.67 | 22% | 58 | 11.0 | 31.8 | 87.4% | 55.1 |
+| Robust triangulation | 0.398 | 0.83 | 1.00 | 0.77 | 26% | 67 | 10.8 | 27.6 | 85.8% | 261.8 |
+| Robust + skeleton, no filter | 0.910 | 0.86 | 1.43 | 1.27 | 43% | 50 | 10.1 | 31.1 | 96.9% | 32.8 |
+| **Full tracker + learned classifier** | 0.940 | 0.93 | 0.97 | 0.50 | 19% | 50 | 7.9 | 22.0 | 97.4% | 6.6 |
+| Full tracker + hand-tuned rules | 0.747 | 0.92 | 6.70 | 0.40 | 5% | 83 | 7.9 | 22.0 | 97.4% | 6.6 |
 
 ![Per gesture](docs/charts/per_class.svg)
 
 What the numbers say:
 
-- **Three dimensions beat one camera.** With the same classifier, one camera's 2D keypoints reach macro F1 0.80;
-  the full tracker reaches 0.92, better for 10 of 10 people. False pinches fall from 1.67
-  to 0.47 a minute: in 2D a thumb in front of the index looks like a pinch.
+- **Three dimensions beat one camera.** With the same classifier, one camera's 2D keypoints reach macro F1 0.81;
+  the full tracker reaches 0.94, better for 10 of 10 people. False pinches fall from 2.27
+  to 0.50 a minute: in 2D a thumb in front of the index looks like a pinch.
 - **The skeleton is what makes the hand usable.** Robust triangulation alone gives a complete 21-joint hand in
-  82% of frames; folded fingers are exactly the ones the cameras lose, so tap F1 without the skeleton is
+  86% of frames; folded fingers are exactly the ones the cameras lose, so tap F1 without the skeleton is
   0.00. With the skeleton: 97%.
-- **Robust triangulation trims the tail, not the mean.** p95 joint error 33.3 → 30.0 mm, the mean barely
+- **Robust triangulation trims the tail, not the mean.** p95 joint error 31.8 → 27.6 mm, the mean barely
   moves: outliers are rare, and dropping views costs accuracy under noise. Stated as a pre-registered limit.
-- **The filter removes jitter without lag.** Fingertip jitter 35.4 → 9.0 mm per frame; the full hand is
-  within 8.4 mm on average (24.5 mm at p95); a pinch is recognised a median of 50 ms after contact.
-- **Learning beats thresholds overall, not everywhere.** Hand-tuned rules on the same 3D hand reach 0.72; the
-  learned classifier 0.92. But a hard gap threshold fires on 3% of near-pinches against 18% for the
+- **The filter removes jitter without lag.** Fingertip jitter 32.8 → 6.6 mm per frame; the full hand is
+  within 7.9 mm on average (22.0 mm at p95); a pinch is recognised a median of 50 ms after contact.
+- **Learning beats thresholds overall, not everywhere.** Hand-tuned rules on the same 3D hand reach 0.75; the
+  learned classifier 0.94. But a hard gap threshold fires on 5% of near-pinches against 19% for the
   learned classifier, which reads a fast approach as intent. Also a pre-registered limit.
 
 ![False gestures](docs/charts/false.svg)
@@ -77,13 +77,13 @@ What the numbers say:
 
 | Against | Macro F1 gain | People where the full design is better |
 |---|---|---|
-| One camera, 2D | +0.116 | 10 of 10 |
-| All cameras, plain triangulation | +0.548 | 10 of 10 |
-| Robust triangulation | +0.536 | 10 of 10 |
-| Robust + skeleton, no filter | +0.026 | 8 of 10 |
-| Full tracker + hand-tuned rules | +0.200 | 10 of 10 |
+| One camera, 2D | +0.131 | 10 of 10 |
+| All cameras, plain triangulation | +0.526 | 10 of 10 |
+| Robust triangulation | +0.541 | 10 of 10 |
+| Robust + skeleton, no filter | +0.030 | 9 of 10 |
+| Full tracker + hand-tuned rules | +0.193 | 10 of 10 |
 
-### Pre-registered claims (9 of 9 hold on the dev people)
+### Pre-registered claims (9 of 9 hold on the held-out people)
 
 Written after the dev people, locked by hash (`results/heldout.lock`) before the held-out people ran once
 ([configs/claims.yml](configs/claims.yml), [docs/HELDOUT_LOG.md](docs/HELDOUT_LOG.md)).
@@ -118,7 +118,7 @@ Written after the dev people, locked by hash (`results/heldout.lock`) before the
 cmake -S . -B build && cmake --build build -j && ./build/mhi_tests
 pip install -e ".[dev]" -c constraints.txt
 pytest -q
-mhi dev && mhi claims          # train on 12 people, evaluate on 10, about 60.4 s for the evaluation
+mhi dev && mhi claims          # train on 12 people, evaluate on 10, about 62.2 s for the evaluation
 mhi readme && mhi export && mhi bench
 ```
 
