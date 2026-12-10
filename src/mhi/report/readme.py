@@ -77,7 +77,7 @@ def render(root: Path) -> None:
     bench = json.loads((res / "bench.json").read_text()) if (res / "bench.json").exists() else None
     world = yaml.safe_load((root / "configs/world.yml").read_text())
     platform = yaml.safe_load((root / "configs/platform.yml").read_text())
-    D, C, X = r["designs"], r["compare"], r["derived"]
+    D, C = r["designs"], r["compare"]
     L, M = D[LEAD], D["monocular"]
     charts = root / "docs/charts"
     charts.mkdir(parents=True, exist_ok=True)
