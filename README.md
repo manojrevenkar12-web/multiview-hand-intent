@@ -108,6 +108,10 @@ Written after the dev people, locked by hash (`results/heldout.lock`) before the
   hands in view are not modelled.
 - **Detection settings were tuned on the dev people for the full design** (hysteresis, refractory period); the other
   designs share them. The refractory period (0.5 s) means two pinches closer than that count as one.
+- **Bit for bit on one machine, not across CPUs.** On another CPU the vectorised maths rounds differently in the
+  last bits. CI reruns the dev people with the committed classifiers and requires every number within 3%; it then
+  retrains the classifiers, which follow another rounding path and move a few events, and requires every claim verdict
+  to stay the same (`mhi reproduce`).
 - **Geometry first, learning second.** Production hand trackers regress 3D pose from images with learned models; here
   the 3D comes from geometry and priors so every stage can be measured on its own. The learned part is the gesture
   classifier.

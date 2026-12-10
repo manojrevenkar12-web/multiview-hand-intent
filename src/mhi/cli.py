@@ -1,7 +1,7 @@
 """
 mhi: run the study.
 
-  mhi dev         train the classifiers on the train people, evaluate every design on the dev people
+  mhi dev         train the classifiers on the train people, evaluate every design on the dev people (--frozen: reuse them)
   mhi claims      evaluate the pre-registered claims (configs/claims.yml) on the dev results
   mhi lock        freeze the claims, the dev results and the trained classifiers before the held-out run
   mhi heldout     evaluate the frozen designs on the held-out people, exactly once
@@ -55,11 +55,12 @@ def _evaluate(split: str, models) -> dict:
     return r
 
 
-def cmd_dev(_a) -> int:
+def cmd_dev(a) -> int:
     from mhi.study.run import train
 
-    models = train(load("world"), load("platform"))
-    _write(RES / "models.json", {k: m.to_json() for k, m in models.items()})
+    if not getattr(a, "frozen", False):
+        models = train(load("world"), load("platform"))
+        _write(RES / "models.json", {k: m.to_json() for k, m in models.items()})
     # Evaluate with the models as saved, so the held-out run uses exactly what dev used.
     r = _evaluate("dev", _models_from_json(json.loads((RES / "models.json").read_text())))
     _write(RES / "dev.json", r)
@@ -149,7 +150,7 @@ def cmd_reproduce(a) -> int:
 
     committed = json.loads(Path(a.committed).read_text())
     rerun = json.loads((RES / "dev.json").read_text())
-    r = check(committed, rerun, load("claims")["claims"], load("platform")["reproduction"])
+    r = check(committed, rerun, load("claims")["claims"], load("platform")["reproduction"][a.mode])
     if r["identical"]:
         print("dev study reproduced bit for bit")
     else:
@@ -176,6 +177,9 @@ def main(argv=None) -> int:
         sp = sub.add_parser(name)
         if name == "reproduce":
             sp.add_argument("committed", help="a committed dev.json to compare the fresh results/dev.json with")
+            sp.add_argument("--mode", choices=["frozen", "retrained"], default="frozen", help="were the classifiers retrained for the fresh run?")
+        if name == "dev":
+            sp.add_argument("--frozen", action="store_true", help="evaluate with the committed classifiers instead of retraining them")
     a = p.parse_args(argv)
     return cmds[a.cmd](a)
 

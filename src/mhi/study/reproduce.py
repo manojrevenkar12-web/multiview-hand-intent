@@ -1,11 +1,14 @@
 """Check that a rerun of the study matches the committed results.
 
-Within one machine and BLAS build a rerun is bit-for-bit identical. Across machines the float32 matrix kernels
-differ in the last bits, which can move a borderline decision; so another machine must reproduce the same claim
-verdicts and every number within the tolerance in configs/platform.yml.
+On one machine a rerun is bit-for-bit identical. On another CPU the vectorised maths rounds differently in the last
+bits. With the committed classifiers that barely matters, so every number must land within a tight tolerance; when the
+classifiers are retrained there, training follows another rounding path and a few events move, so the check asks for
+the same claim verdicts and the headline numbers within the `retrained` tolerance (configs/platform.yml).
 """
 
 from __future__ import annotations
+
+import fnmatch
 
 from mhi.study.claims import evaluate
 
@@ -27,7 +30,10 @@ def check(committed: dict, rerun: dict, claims: list, tol: dict) -> dict:
     problems, identical, worst = [], True, (0.0, "")
     if a.keys() != b.keys():
         problems.append(f"keys differ: {sorted(a.keys() ^ b.keys())[:5]}")
+    only = tol.get("only")
     for key in sorted(a.keys() & b.keys()):
+        if only and key.split(".")[0] not in tol["exact"] and not any(fnmatch.fnmatch(key, pat) for pat in only):
+            continue
         x, y = a[key], b[key]
         if x == y:
             continue

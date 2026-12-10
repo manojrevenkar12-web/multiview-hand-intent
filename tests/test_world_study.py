@@ -81,7 +81,7 @@ def test_claims_need_every_check():
 def test_reproduction_tolerates_rounding_but_not_flipped_claims():
     committed = json.loads((cli.RES / "dev.json").read_text())
     claims = cli.load("claims")["claims"]
-    tol = cli.load("platform")["reproduction"]
+    tol = cli.load("platform")["reproduction"]["frozen"]
     assert check(committed, copy.deepcopy(committed), claims, tol)["identical"]
     nudged = copy.deepcopy(committed)
     nudged["designs"]["full"]["mpjpe_mm"] *= 1.001
@@ -90,6 +90,10 @@ def test_reproduction_tolerates_rounding_but_not_flipped_claims():
     flipped = copy.deepcopy(committed)
     flipped["designs"]["full"]["mpjpe_mm"] = 12.0
     assert not check(committed, flipped, claims, tol)["ok"]
+    loose = cli.load("platform")["reproduction"]["retrained"]
+    moved = copy.deepcopy(committed)
+    moved["designs"]["full"]["false_per_min"] += 0.05  # a few events moved: fine after retraining, if no verdict flips
+    assert check(committed, moved, claims, loose)["ok"] and not check(committed, moved, claims, tol)["ok"]
     more = copy.deepcopy(committed)
     more["sessions"] += 1
     assert not check(committed, more, claims, tol)["ok"]

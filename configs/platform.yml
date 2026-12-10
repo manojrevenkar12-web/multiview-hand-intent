@@ -80,7 +80,13 @@ designs:
 
 lead: full
 
-reproduction:                     # rerunning the study on another machine (CI): float rounding differs per CPU
-  exact: [users, sessions, frames, minutes, gestures, lighting, seed, split]
-  rel_tol: 0.03                   # every other number within 3% ...
-  abs_tol: 0.02                   # ... or within 0.02 (rates and shares near zero)
+reproduction:                     # rerunning the study on another machine (CI)
+  frozen:                         # the committed classifiers: only float rounding in the world and the features differs
+    exact: [users, sessions, frames, minutes, gestures, lighting, seed, split]
+    rel_tol: 0.03                 # every number within 3% ...
+    abs_tol: 0.02                 # ... or within 0.02
+  retrained:                      # classifiers retrained there: training follows another rounding path, so a few
+    exact: [users, sessions, frames, minutes, gestures, lighting, seed, split]   # events move; every claim verdict must not
+    only: ["designs.*.macro_f1", "designs.*.mpjpe_mm", "designs.*.p95_mm", "designs.*.availability"]
+    rel_tol: 0.0
+    abs_tol: 0.03

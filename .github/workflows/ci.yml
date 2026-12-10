@@ -30,11 +30,15 @@ jobs:
         run: |
           mhi readme
           git diff --exit-code README.md docs/charts/
-      - name: The study reproduces on this machine
+      - name: With the committed classifiers, the dev results reproduce on this machine
         run: |
           cp results/dev.json /tmp/dev.json
+          mhi dev --frozen
+          mhi reproduce /tmp/dev.json --mode frozen
+      - name: Retraining the classifiers here gives the same claim verdicts
+        run: |
           mhi dev
-          mhi reproduce /tmp/dev.json
+          mhi reproduce /tmp/dev.json --mode retrained
 
   dashboard:
     runs-on: ubuntu-latest
