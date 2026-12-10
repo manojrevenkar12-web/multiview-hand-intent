@@ -1,0 +1,18 @@
+.section { margin-top: var(--space-7); }
+.section h2 { font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.01em; margin: 0 0 var(--space-2); }
+.lede { color: var(--muted); max-width: var(--measure); margin: 0 0 var(--space-5); }
+.skeleton { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.skeleton-block { height: 280px; border-radius: var(--radius-md); background: var(--surface); }
+.skeleton-row { height: 14px; border-radius: var(--radius-sm); background: var(--rule); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+.state { margin-top: var(--space-6); padding: var(--space-5); background: var(--surface); border-radius: var(--radius-md); max-width: var(--measure); }
+.state-error { border-left: 3px solid var(--alert); }
+.state-title { font-weight: 600; margin: 0 0 var(--space-2); }
+.state-body { margin: 0 0 var(--space-4); color: var(--muted); }
+.button { font: inherit; font-weight: 500; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); border: 1px solid var(--ink);
+  background: var(--surface); color: var(--ink); cursor: pointer; transition: background var(--dur-quick) var(--ease-out); }
+.button:hover { background: var(--signal-soft); }
+.bar-track { height: 10px; background: var(--bg); border-radius: var(--radius-sm); overflow: hidden; }
+.bar { height: 100%; background: var(--base); border-radius: var(--radius-sm); }
+.bar-signal { background: var(--signal); }
+.bar-alert { background: var(--alert); }

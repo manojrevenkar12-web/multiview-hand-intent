@@ -1,0 +1,26 @@
+.replay { background: var(--surface); border-radius: var(--radius-md); padding: var(--space-5); }
+.replay-stage { display: grid; grid-template-columns: minmax(0, 3fr) minmax(200px, 1fr); gap: var(--space-5); align-items: center; }
+.replay-stage > svg { width: 100%; height: auto; max-height: 360px; }
+.hand-truth line { stroke: var(--truth); stroke-width: 2.4; stroke-linecap: round; }
+.hand-truth circle { fill: var(--truth); }
+.hand-tracked line { stroke: var(--signal); stroke-width: 1.6; stroke-linecap: round; }
+.hand-tracked circle { fill: var(--surface); stroke: var(--signal); stroke-width: 1.4; }
+.readout { margin: 0; display: grid; gap: var(--space-3); }
+.readout div { border-top: 1px solid var(--rule); padding-top: var(--space-2); }
+.readout dt { font-size: var(--text-xs); color: var(--muted); }
+.readout dd { margin: 0; font-size: var(--text-lg); font-weight: 500; }
+.readout .fired dd { color: var(--signal); font-weight: 600; }
+.timeline { width: 100%; height: auto; margin-top: var(--space-4); }
+.truth-band { fill: var(--signal-soft); }
+.prob-other { fill: none; stroke: var(--base); stroke-width: 1.2; }
+.prob-pinch { fill: none; stroke: var(--signal); stroke-width: 2; }
+.event-mark { fill: var(--ink); }
+.playhead { stroke: var(--ink); stroke-width: 1; }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; margin-top: var(--space-3); }
+.scrub { flex: 1 1 240px; }
+.scrub input { width: 100%; accent-color: var(--signal); }
+.legend { font-size: var(--text-xs); color: var(--muted); display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; }
+.k-truth { background: var(--truth); } .k-tracked { background: var(--signal); } .k-pinch { background: var(--signal); height: 2px !important; } .k-event { background: var(--ink); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 720px) { .replay-stage { grid-template-columns: 1fr; } }

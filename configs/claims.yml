@@ -1,0 +1,56 @@
+# Pre-registered claims. Written after the dev people, locked (`mhi lock`) before the held-out people are run once.
+# A claim holds only if every check holds. This file is not edited after the lock.
+
+claims:
+  - id: three_dimensions_beat_one_camera
+    text: "The full tracker recognises gestures better than one camera's 2D keypoints with the same classifier: macro F1 at least 0.06 higher, at most half the false pinches, and better for at least 8 of 10 people."
+    checks:
+      - {path: designs.full.macro_f1, op: ">=", ref: designs.monocular.macro_f1, add: 0.06}
+      - {path: designs.full.false_pinch_per_min, op: "<=", ref: designs.monocular.false_pinch_per_min, factor: 0.5}
+      - {path: compare.full_vs_monocular.users_better, op: ">=", value: 8}
+
+  - id: learned_classifier_beats_rules
+    text: "On the same 3D hand, the learned temporal classifier beats hand-tuned thresholds by at least 0.10 macro F1, for at least 8 of 10 people."
+    checks:
+      - {path: derived.macro_f1_gain_vs_rules, op: ">=", value: 0.10}
+      - {path: compare.full_vs_full_rules.users_better, op: ">=", value: 8}
+
+  - id: skeleton_completes_the_hand
+    text: "The skeleton prior (learned bone lengths, one-camera completion on the ray, kinematic fill) raises the share of frames with a complete 21-joint hand by at least 10 points over robust triangulation alone."
+    checks:
+      - {path: derived.availability_gain_skeleton, op: ">=", value: 0.10}
+
+  - id: filter_cuts_jitter_without_adding_lag
+    text: "The One-Euro filter cuts fingertip jitter by at least half and lowers the mean joint error, while pinch latency rises by no more than one frame (17 ms)."
+    checks:
+      - {path: derived.jitter_reduction_filter, op: ">=", value: 0.5}
+      - {path: designs.full.mpjpe_mm, op: "<", ref: designs.full_no_filter.mpjpe_mm}
+      - {path: designs.full.pinch_latency_ms, op: "<=", ref: designs.full_no_filter.pinch_latency_ms, add: 17}
+
+  - id: robust_triangulation_trims_the_tail
+    text: "Robust triangulation (RANSAC over view pairs, refinement) lowers the 95th-percentile joint error by at least 5% against plain triangulation over every view."
+    checks:
+      - {path: designs.robust.p95_mm, op: "<=", ref: designs.naive_dlt.p95_mm, factor: 0.95}
+
+  - id: limit_robust_alone_barely_moves_the_mean
+    text: "Stated limit: robust triangulation alone does not lower the mean joint error by 5% or more; the gains come from the skeleton and the filter."
+    checks:
+      - {path: derived.mpjpe_reduction_vs_naive, op: "<", value: 0.05}
+
+  - id: sub_centimetre_hand
+    text: "The full tracker's mean joint error is under 10 mm and its 95th percentile under 30 mm."
+    checks:
+      - {path: designs.full.mpjpe_mm, op: "<", value: 10}
+      - {path: designs.full.p95_mm, op: "<", value: 30}
+
+  - id: pinch_is_reliable_and_fast
+    text: "The full design detects pinches with F1 of at least 0.90, at a median of no more than 67 ms (four frames) after contact, with fewer than 1.5 false gestures of any kind a minute."
+    checks:
+      - {path: designs.full.per_class.pinch.f1, op: ">=", value: 0.90}
+      - {path: designs.full.pinch_latency_ms, op: "<=", value: 67}
+      - {path: designs.full.false_per_min, op: "<", value: 1.5}
+
+  - id: limit_rules_resist_near_pinches
+    text: "Stated limit: a hard gap threshold fires on fewer near-pinches (thumb stops 2-4 cm short) than the learned classifier does."
+    checks:
+      - {path: designs.full_rules.near_pinch_triggered, op: "<", ref: designs.full.near_pinch_triggered}

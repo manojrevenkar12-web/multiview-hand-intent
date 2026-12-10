@@ -1,0 +1,86 @@
+# The tracker, the classifier and the designs compared in the study. The C++ core takes these values; its own
+# defaults (mhi_default_params) are only for the benchmark and the C++ tests.
+
+tracker:
+  inlier_px: 8.0
+  min_conf: 0.2
+  refine_iters: 5
+  calib_frames: 60
+  bone_tolerance: 0.12
+  bone_reject: 0.5
+  max_wrist_jump: 0.08
+  max_rel_speed: 1.5
+  max_fill_frames: 12
+  fill_decay: 0.85
+  min_cutoff: 1.5
+  beta: 10.0
+  d_cutoff: 1.0
+  window: 8
+
+window: 8                         # frames of features the classifier sees (133 ms at 60 fps)
+
+classifier:
+  hidden: 48
+  epochs: 8
+  batch: 512
+  lr: 0.003
+  weight_decay: 0.0001
+  class_weight_power: 0.25        # inverse class frequency to this power
+  seed: 5
+
+detect:
+  open: 0.8                       # probability that opens an event
+  close: 0.2                      # probability that closes it
+  confirm: 3                      # consecutive frames above `open` (50 ms)
+  refractory: 30                  # frames before the same gesture may fire again (0.5 s): no double clicks
+
+rules:                            # hand-tuned thresholds on the same 3D features (ablation)
+  pinch_gap: 0.22                 # thumb-index gap / hand scale
+  tap_velocity: -1.6              # index tip along the palm normal, hand lengths per second
+  tap_index_ext: 0.35
+  grab_curl: 1.05                 # mean fingertip-to-wrist distance / hand scale
+  swipe_speed: 4.0                # palm speed, hand lengths per second
+
+evaluation:
+  early_s: 0.15                   # a detection may start this long before the truth starts
+  late_s: 0.25                    # ... or this long after the truth ends
+  in_view_cameras: 2              # frames count for 3D accuracy when the wrist is in view of this many cameras
+
+designs:
+  monocular:
+    label: "One camera, 2D"
+    note: "The best single camera's 2D keypoints and the same learned classifier: what a phone or a one-camera device sees."
+    mode: monocular
+  naive_dlt:
+    label: "All cameras, plain triangulation"
+    note: "Linear triangulation over every view that reported the joint, nothing else."
+    mode: tracker
+    stages: {robust: 0, skeleton: 0, filter: 0}
+  robust:
+    label: "Robust triangulation"
+    note: "RANSAC over view pairs and reprojection refinement; no skeleton prior, no filter."
+    mode: tracker
+    stages: {robust: 1, skeleton: 0, filter: 0}
+  full_no_filter:
+    label: "Robust + skeleton, no filter"
+    note: "Learned bone lengths and kinematic fill of hidden joints; no temporal filter."
+    mode: tracker
+    stages: {robust: 1, skeleton: 1, filter: 0}
+  full:
+    label: "Full tracker + learned classifier"
+    note: "Robust triangulation, skeleton prior, One-Euro filter and the learned temporal classifier with hysteresis."
+    mode: tracker
+    stages: {robust: 1, skeleton: 1, filter: 1}
+  full_rules:
+    label: "Full tracker + hand-tuned rules"
+    note: "The same 3D hand, but thresholds instead of the learned classifier."
+    mode: tracker
+    stages: {robust: 1, skeleton: 1, filter: 1}
+    classifier: rules
+
+lead: full
+
+reproduction:                     # rerunning the study on another machine (CI): float rounding differs per CPU
+  exact: [users, sessions, frames, minutes, gestures, lighting, seed, split]
+  rel_tol: 0.03                   # every other number within 3% ...
+  abs_tol: 0.02                   # ... or within 0.02 (rates and shares near zero)

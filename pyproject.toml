@@ -1,0 +1,30 @@
+[project]
+name = "multiview-hand-intent"
+version = "1.0.0"
+description = "Multi-camera egocentric hand tracking and activity recognition: a C++17 core, a simulated headset world and a pre-registered study"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.4"]
+
+[project.scripts]
+mhi = "mhi.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 150
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905", "E501", "E731", "B023", "E741"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

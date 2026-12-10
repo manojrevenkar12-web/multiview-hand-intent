@@ -1,0 +1,49 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the C++17 core (warnings on)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+      - name: C++ tests (triangulation, outlier rejection, features, classifier, events)
+        run: ctest --test-dir build --output-on-failure
+      - name: Per-frame cost on this runner
+        run: ./build/mhi_bench 6000
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+      - run: pip install -c constraints.txt -e ".[dev]"
+      - run: ruff check src tests
+      - name: Tests (bindings against numpy, the world's physics, matching, claims, the held-out lock)
+        run: pytest -q
+      - name: Pre-registered claims hold on the committed dev results
+        run: mhi claims
+      - name: README and charts are generated, not edited
+        run: |
+          mhi readme
+          git diff --exit-code README.md docs/charts/
+      - name: The study reproduces on this machine
+        run: |
+          cp results/dev.json /tmp/dev.json
+          mhi dev
+          mhi reproduce /tmp/dev.json
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: dashboard }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: dashboard/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
